@@ -12,6 +12,7 @@ Bulk operations use Netbox's native bulk API endpoints, which process arrays of 
 |----------|-----------|-------------|
 | `New-NBDCIMDevice` | POST | Create multiple devices |
 | `New-NBDCIMInterface` | POST | Create multiple device interfaces |
+| `New-NBIPAMAddress` | POST | Create multiple IP addresses |
 | `New-NBIPAMPrefix` | POST | Create multiple IP prefixes |
 | `New-NBIPAMVLAN` | POST | Create multiple VLANs |
 | `New-NBVirtualMachine` | POST | Create multiple VMs |
@@ -64,6 +65,21 @@ $vlans = 100..199 | ForEach-Object {
 }
 
 $vlans | New-NBIPAMVLAN -BatchSize 50 -Force
+```
+
+### Bulk Create IP Addresses
+
+```powershell
+# Create all IPs in a /24 subnet
+$addresses = 1..254 | ForEach-Object {
+    [PSCustomObject]@{
+        Address     = "192.168.1.$_/24"
+        Status      = "active"
+        Description = "Host $_"
+    }
+}
+
+$addresses | New-NBIPAMAddress -BatchSize 100 -Force
 ```
 
 ### Bulk Create VM Interfaces
