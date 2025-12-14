@@ -9,6 +9,7 @@
 
 ### Guides
 - [[Common Workflows]]
+- [[Bulk Operations]]
 - [[DCIM Examples]]
 - [[IPAM Examples]]
 

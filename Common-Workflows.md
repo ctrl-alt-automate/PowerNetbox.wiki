@@ -4,17 +4,18 @@ Real-world examples and use cases for PowerNetbox.
 
 ## Bulk Import from CSV
 
-### Import Devices
+PowerNetbox supports native bulk operations for high-performance imports. See [[Bulk Operations]] for comprehensive examples.
+
+### Import Devices (Bulk Mode)
 
 ```powershell
 # devices.csv:
-# Name,DeviceType,Site,Status
-# server01,1,1,active
-# server02,1,1,active
+# Name,Role,Device_Type,Site,Status
+# server01,1,1,1,active
+# server02,1,1,1,active
 
-Import-Csv devices.csv | ForEach-Object {
-    New-NBDCIMDevice -Name $_.Name -Device_Type $_.DeviceType -Site $_.Site -Status $_.Status
-}
+# Fast bulk import - batches requests automatically
+Import-Csv devices.csv | New-NBDCIMDevice -BatchSize 100 -Force
 ```
 
 ### Import IP Addresses
@@ -28,6 +29,17 @@ Import-Csv devices.csv | ForEach-Object {
 Import-Csv ips.csv | ForEach-Object {
     New-NBIPAMAddress -Address $_.Address -Description $_.Description -Tenant $_.Tenant
 }
+```
+
+### Import VLANs (Bulk Mode)
+
+```powershell
+# vlans.csv:
+# VID,Name,Status,Site
+# 100,Management,active,1
+# 101,Production,active,1
+
+Import-Csv vlans.csv | New-NBIPAMVLAN -BatchSize 50 -Force
 ```
 
 ## Create VM with Interface and IP
@@ -97,23 +109,36 @@ Get-NBIPAMAddress |
 
 ## Pipeline Operations
 
-### Update Multiple Devices
+### Update Multiple Devices (Bulk Mode)
 
 ```powershell
-# Set all devices in site 1 to active
-Get-NBDCIMDevice -Site 1 | Set-NBDCIMDevice -Status 'active'
+# Bulk update all planned devices to active
+$updates = Get-NBDCIMDevice -Status 'planned' | ForEach-Object {
+    [PSCustomObject]@{
+        Id     = $_.id
+        Status = 'active'
+    }
+}
+$updates | Set-NBDCIMDevice -BatchSize 50 -Force
 
 # Add tag to all servers
-Get-NBDCIMDevice -Name 'server*' | ForEach-Object {
-    Set-NBDCIMDevice -Id $_.id -Tags @(1, 2)  # Tag IDs
+$updates = Get-NBDCIMDevice -Name 'server*' | ForEach-Object {
+    [PSCustomObject]@{
+        Id   = $_.id
+        Tags = @(1, 2)  # Tag IDs
+    }
 }
+$updates | Set-NBDCIMDevice -Force
 ```
 
-### Bulk Delete (with confirmation)
+### Bulk Delete
 
 ```powershell
-# Remove all planned devices
+# Remove all planned devices (with confirmation)
 Get-NBDCIMDevice -Status 'planned' | Remove-NBDCIMDevice -Confirm
+
+# Remove without confirmation (use with caution!)
+Get-NBDCIMDevice -Status 'decommissioning' | Remove-NBDCIMDevice -BatchSize 50 -Force
 ```
 
 ## Reporting
