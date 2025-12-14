@@ -10,6 +10,7 @@
 ### Guides
 - [[Common Workflows]]
 - [[Bulk Operations]]
+- [[Branching]]
 - [[DCIM Examples]]
 - [[IPAM Examples]]
 
