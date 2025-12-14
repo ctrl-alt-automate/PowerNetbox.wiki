@@ -179,3 +179,266 @@ $token = Get-Content 'token.txt'  # Or use SecretManagement module
 $cred = [PSCredential]::new('api', (ConvertTo-SecureString $token -AsPlainText -Force))
 Connect-NBAPI -Hostname 'netbox.example.com' -Credential $cred
 ```
+
+## VMware PowerCLI Integration
+
+Sync VMware vCenter data to Netbox using PowerCLI and PowerNetbox.
+
+### Prerequisites
+
+```powershell
+# Install required modules
+Install-Module VMware.PowerCLI -Scope CurrentUser
+Install-Module PowerNetbox -Scope CurrentUser
+```
+
+### Connect to Both Systems
+
+```powershell
+# Connect to vCenter
+Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false
+Connect-VIServer -Server 'vcenter.example.com' -Credential (Get-Credential)
+
+# Connect to Netbox
+$nbCred = [PSCredential]::new('api', (ConvertTo-SecureString 'your-token' -AsPlainText -Force))
+Connect-NBAPI -Hostname 'netbox.example.com' -Credential $nbCred
+```
+
+### Sync VMware Clusters to Netbox
+
+```powershell
+# Get or create cluster type
+$clusterType = Get-NBClusterType -Name 'VMware'
+if (-not $clusterType) {
+    $clusterType = New-NBClusterType -Name 'VMware' -Slug 'vmware'
+}
+
+# Sync clusters
+Get-Cluster | ForEach-Object {
+    $cluster = $_
+    $existingCluster = Get-NBCluster -Name $cluster.Name
+
+    if (-not $existingCluster) {
+        New-NBCluster -Name $cluster.Name -Type $clusterType.id -Site 1
+        Write-Host "Created cluster: $($cluster.Name)" -ForegroundColor Green
+    }
+}
+```
+
+### Sync VMs to Netbox
+
+```powershell
+# Full VM sync from vCenter to Netbox
+function Sync-VMwareToNetbox {
+    param(
+        [int]$SiteId = 1,
+        [int]$ClusterId
+    )
+
+    $vms = Get-VM
+    $count = 0
+
+    foreach ($vm in $vms) {
+        # Check if VM exists in Netbox
+        $existingVM = Get-NBVirtualMachine -Name $vm.Name
+
+        # Get VM details
+        $vmView = $vm | Get-View
+        $vcpus = $vm.NumCpu
+        $memoryMB = $vm.MemoryMB
+        $diskGB = [math]::Round(($vm.ProvisionedSpaceGB), 0)
+
+        # Determine status
+        $status = switch ($vm.PowerState) {
+            'PoweredOn'  { 'active' }
+            'PoweredOff' { 'offline' }
+            'Suspended'  { 'staged' }
+            default      { 'active' }
+        }
+
+        $params = @{
+            Name     = $vm.Name
+            Status   = $status
+            Vcpus    = $vcpus
+            Memory   = $memoryMB
+            Disk     = $diskGB
+            Comments = "Last synced: $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
+        }
+
+        if ($ClusterId) { $params['Cluster'] = $ClusterId }
+
+        if ($existingVM) {
+            # Update existing VM
+            Set-NBVirtualMachine -Id $existingVM.id @params
+            Write-Host "Updated: $($vm.Name)" -ForegroundColor Yellow
+        }
+        else {
+            # Create new VM
+            New-NBVirtualMachine @params
+            Write-Host "Created: $($vm.Name)" -ForegroundColor Green
+        }
+
+        $count++
+    }
+
+    Write-Host "`nSynced $count VMs" -ForegroundColor Cyan
+}
+
+# Run sync
+Sync-VMwareToNetbox -ClusterId 1
+```
+
+### Sync VM Interfaces and IPs
+
+```powershell
+function Sync-VMNetworkToNetbox {
+    param([string]$VMName)
+
+    $vm = Get-VM -Name $VMName
+    $nbVM = Get-NBVirtualMachine -Name $VMName
+
+    if (-not $nbVM) {
+        Write-Error "VM not found in Netbox: $VMName"
+        return
+    }
+
+    # Get network adapters
+    $nics = Get-NetworkAdapter -VM $vm
+
+    foreach ($nic in $nics) {
+        $ifName = $nic.Name
+        $macAddress = $nic.MacAddress
+
+        # Check if interface exists
+        $existingIF = Get-NBVirtualMachineInterface -Virtual_Machine_Id $nbVM.id |
+            Where-Object { $_.name -eq $ifName }
+
+        if (-not $existingIF) {
+            $newIF = New-NBVirtualMachineInterface -Name $ifName -Virtual_Machine $nbVM.id -Mac_Address $macAddress
+            Write-Host "Created interface: $ifName" -ForegroundColor Green
+        }
+    }
+
+    # Get IP addresses from VMware Tools
+    $vmGuest = Get-VMGuest -VM $vm
+
+    foreach ($ip in $vmGuest.IPAddress) {
+        # Skip IPv6 link-local
+        if ($ip -like 'fe80::*') { continue }
+
+        # Determine prefix length
+        $prefix = if ($ip -like '*:*') { '/128' } else { '/24' }
+        $address = "$ip$prefix"
+
+        # Check if IP exists in Netbox
+        $existingIP = Get-NBIPAMAddress -Address $ip
+
+        if (-not $existingIP) {
+            $nbIF = Get-NBVirtualMachineInterface -Virtual_Machine_Id $nbVM.id | Select-Object -First 1
+
+            $newIP = New-NBIPAMAddress -Address $address -Description "VM: $VMName"
+
+            if ($nbIF) {
+                Set-NBIPAMAddress -Id $newIP.id `
+                    -Assigned_Object_Type 'virtualization.vminterface' `
+                    -Assigned_Object_Id $nbIF.id
+            }
+
+            Write-Host "Created IP: $address" -ForegroundColor Green
+        }
+    }
+}
+
+# Sync network for all VMs
+Get-VM | ForEach-Object { Sync-VMNetworkToNetbox -VMName $_.Name }
+```
+
+### Complete VMware Sync Script
+
+```powershell
+<#
+.SYNOPSIS
+    Syncs VMware vCenter inventory to Netbox
+.DESCRIPTION
+    This script connects to vCenter and Netbox, then syncs:
+    - Clusters
+    - Virtual Machines (with CPU, memory, disk)
+    - VM Interfaces and MAC addresses
+    - IP Addresses
+#>
+
+param(
+    [Parameter(Mandatory)]
+    [string]$vCenterServer,
+
+    [Parameter(Mandatory)]
+    [string]$NetboxHost,
+
+    [Parameter(Mandatory)]
+    [string]$NetboxToken,
+
+    [int]$SiteId = 1
+)
+
+# Connect to systems
+Connect-VIServer -Server $vCenterServer
+$cred = [PSCredential]::new('api', (ConvertTo-SecureString $NetboxToken -AsPlainText -Force))
+Connect-NBAPI -Hostname $NetboxHost -Credential $cred
+
+# Ensure cluster type exists
+$clusterType = Get-NBClusterType -Name 'VMware'
+if (-not $clusterType) {
+    $clusterType = New-NBClusterType -Name 'VMware' -Slug 'vmware'
+}
+
+# Sync clusters
+Write-Host "`n=== Syncing Clusters ===" -ForegroundColor Cyan
+Get-Cluster | ForEach-Object {
+    $existing = Get-NBCluster -Name $_.Name
+    if (-not $existing) {
+        New-NBCluster -Name $_.Name -Type $clusterType.id -Site $SiteId
+        Write-Host "Created: $($_.Name)" -ForegroundColor Green
+    }
+}
+
+# Sync VMs
+Write-Host "`n=== Syncing VMs ===" -ForegroundColor Cyan
+Get-VM | ForEach-Object {
+    $vm = $_
+    $existing = Get-NBVirtualMachine -Name $vm.Name
+
+    $params = @{
+        Name   = $vm.Name
+        Status = if ($vm.PowerState -eq 'PoweredOn') { 'active' } else { 'offline' }
+        Vcpus  = $vm.NumCpu
+        Memory = $vm.MemoryMB
+        Disk   = [math]::Round($vm.ProvisionedSpaceGB)
+    }
+
+    # Get Netbox cluster ID
+    $vmCluster = Get-Cluster -VM $vm
+    if ($vmCluster) {
+        $nbCluster = Get-NBCluster -Name $vmCluster.Name
+        if ($nbCluster) { $params['Cluster'] = $nbCluster.id }
+    }
+
+    if ($existing) {
+        Set-NBVirtualMachine -Id $existing.id @params
+    }
+    else {
+        New-NBVirtualMachine @params
+    }
+}
+
+Write-Host "`n=== Sync Complete ===" -ForegroundColor Green
+Disconnect-VIServer -Confirm:$false
+```
+
+### Schedule Regular Sync
+
+```powershell
+# Create scheduled task (Windows)
+$action = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument '-File C:\Scripts\Sync-VMwareToNetbox.ps1'
+$trigger = New-ScheduledTaskTrigger -Daily -At '02:00'
+Register-ScheduledTask -TaskName 'Netbox VMware Sync' -Action $action -Trigger $trigger
+```
