@@ -8,17 +8,20 @@ PowerNetbox is a comprehensive PowerShell module for the [Netbox](https://github
 
 - [[Getting Started]] - Installation and first steps
 - [[Common Workflows]] - Real-world use cases and examples
+- [[Bulk Operations]] - High-performance batch create/update/delete
+- [[Branching]] - Netbox Branching plugin support
 - [[Troubleshooting]] - Solutions to common issues
 
 ## Features
 
 | Feature | Description |
 |---------|-------------|
-| **478 Functions** | Complete CRUD operations for all Netbox resources |
+| **494 Functions** | Complete CRUD operations for all Netbox resources |
 | **100% API Coverage** | All Netbox 4.x modules supported |
 | **Cross-Platform** | Windows, Linux, and macOS |
 | **Pipeline Support** | Full PowerShell pipeline integration |
-| **Well Tested** | 613 unit tests |
+| **Bulk Operations** | High-performance batch operations |
+| **Well Tested** | 946 unit tests |
 
 ## Supported Modules
 
@@ -34,6 +37,9 @@ PowerNetbox is a comprehensive PowerShell module for the [Netbox](https://github
 | Extras | 45 | Tags, custom fields, webhooks |
 | Core | 8 | Data sources, jobs |
 | Users | 16 | Users, groups, permissions |
+| Branching* | 16 | Branch management (plugin) |
+
+\* Requires [netbox-branching](https://github.com/netboxlabs/netbox-branching) plugin
 
 ## Resources
 
