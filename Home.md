@@ -21,7 +21,7 @@ PowerNetbox is a comprehensive PowerShell module for the [Netbox](https://github
 | **Cross-Platform** | Windows, Linux, and macOS |
 | **Pipeline Support** | Full PowerShell pipeline integration |
 | **Bulk Operations** | High-performance batch operations |
-| **Well Tested** | 946 unit tests, 79 integration tests |
+| **Well Tested** | 952 unit tests, 79 integration tests |
 
 ## Supported Modules
 
