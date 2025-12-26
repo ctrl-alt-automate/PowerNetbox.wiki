@@ -15,6 +15,7 @@
 - [[IPAM Examples]]
 
 ### Reference
+- [[Compatibility]]
 - [[Function Naming]]
 - [[Troubleshooting]]
 
