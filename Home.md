@@ -2,7 +2,7 @@
 
 Welcome to the **PowerNetbox** documentation wiki.
 
-PowerNetbox is a comprehensive PowerShell module for the [Netbox](https://github.com/netbox-community/netbox) REST API with **100% coverage** of all endpoints.
+PowerNetbox is a comprehensive PowerShell module for the [Netbox](https://github.com/netbox-community/netbox) REST API with **100% coverage** of all endpoints. Fully compatible with **Netbox 4.4.9**.
 
 ## Quick Links
 
@@ -21,7 +21,7 @@ PowerNetbox is a comprehensive PowerShell module for the [Netbox](https://github
 | **Cross-Platform** | Windows, Linux, and macOS |
 | **Pipeline Support** | Full PowerShell pipeline integration |
 | **Bulk Operations** | High-performance batch operations |
-| **Well Tested** | 946 unit tests |
+| **Well Tested** | 946 unit tests, 79 integration tests |
 
 ## Supported Modules
 
