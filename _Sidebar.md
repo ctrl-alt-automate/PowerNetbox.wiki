@@ -19,6 +19,10 @@
 - [[Function Naming]]
 - [[Troubleshooting]]
 
+### Contributing
+- [[Development Practices]]
+- [CONTRIBUTING.md](https://github.com/ctrl-alt-automate/PowerNetbox/blob/dev/CONTRIBUTING.md)
+
 ### Links
 - [PSGallery](https://www.powershellgallery.com/packages/PowerNetbox)
 - [GitHub](https://github.com/ctrl-alt-automate/PowerNetbox)
