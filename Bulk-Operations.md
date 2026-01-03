@@ -222,6 +222,32 @@ Write-Host "Successfully created: $($result.Count) devices"
 $items | New-NBDCIMDevice -BatchSize 50 -Force -Verbose
 ```
 
+### Automatic 500 Error Recovery (v4.4.9.3+)
+
+When a bulk batch fails with a 500 Internal Server Error, PowerNetbox automatically falls back to sequential processing with exponential backoff retry. This provides resilience against transient server errors that can occur when referencing recently created objects.
+
+**What happens automatically:**
+1. Batch fails with 500 error
+2. Waits 3 seconds for server to stabilize
+3. Retries each item individually with delays (500ms → 1s → 2s)
+4. Up to 3 retry attempts per item
+5. Items that succeed are tracked; permanent failures are reported
+
+```powershell
+# Resilient chain: create devices → interfaces → IPs
+# Even if bulk batch fails, each item is retried individually
+$devices = 1..5 | ForEach-Object {
+    [PSCustomObject]@{ Name = "server-$_"; Role = 1; Device_Type = 1; Site = 1 }
+} | New-NBDCIMDevice -Force
+
+# Reference newly created devices (resilient to 500 errors)
+$interfaces = $devices | ForEach-Object {
+    [PSCustomObject]@{ Device = $_.id; Name = "eth0"; Type = "1000base-t" }
+} | New-NBDCIMInterface -Force
+```
+
+**Note**: This fallback is transparent - you don't need to change your code. The module handles recovery automatically.
+
 ## Performance Tips
 
 ### Optimal Batch Size
