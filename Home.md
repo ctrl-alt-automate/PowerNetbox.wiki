@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="PowerNetbox-logo.png" alt="PowerNetbox Logo" width="225">
+  <img src="PowerNetbox-logo.png" alt="PowerNetbox Logo" width="280">
 </p>
 
 # PowerNetbox Wiki
