@@ -8,14 +8,13 @@ PowerNetbox is tested against multiple Netbox versions to ensure broad compatibi
 |----------------|--------|-------|
 | 4.5.x | ✅ Full Support | Primary development target |
 | 4.4.x | ✅ Full Support | All 94 integration tests pass |
-| 4.3.x | ✅ Full Support | All 94 integration tests pass |
-| 4.2.x | ✅ Supported | Works correctly with live instances |
-| 4.1.x | ✅ Full Support | All 94 integration tests pass |
-| 4.0.x | ⚠️ Untested | Should work, not in CI matrix |
+| 4.3.x | ✅ Full Support | Minimum supported, all 94 tests pass |
+| 4.2.x | ❌ Not Supported | Use PowerNetbox v4.4.10.0 or earlier |
+| 4.1.x | ❌ Not Supported | Use PowerNetbox v4.4.10.0 or earlier |
+| 4.0.x | ❌ Not Supported | Use PowerNetbox v4.4.10.0 or earlier |
 | 3.x | ❌ Not Supported | Missing required API endpoints |
-| 2.x | ❌ Not Supported | Missing required API endpoints |
 
-**Minimum supported version: Netbox 4.1+**
+**Minimum supported version: Netbox 4.3+**
 
 ## Compatibility Testing
 
@@ -27,13 +26,9 @@ The compatibility workflow runs 94 integration tests against each version:
 
 ```
 Netbox 4.5.0:  94/94 tests passed ✅ (Primary target)
-Netbox 4.4.9:  94/94 tests passed ✅
-Netbox 4.3.7:  94/94 tests passed ✅
-Netbox 4.2.9:  Skipped ⚠️ (Docker image issue)
-Netbox 4.1.11: 94/94 tests passed ✅
+Netbox 4.4.10: 94/94 tests passed ✅
+Netbox 4.3.7:  94/94 tests passed ✅ (Minimum supported)
 ```
-
-> **Note:** The Netbox 4.2.9 Docker image has a known issue where `/api/status/` returns null for version fields. This is a Docker image bug, not a PowerNetbox compatibility issue. Real Netbox 4.2.x instances work correctly.
 
 ## API Endpoint Changes
 
@@ -99,10 +94,8 @@ docker compose -f docker-compose.ci.yml down -v
 | Netbox Version | Docker Tag |
 |----------------|------------|
 | 4.5.0 | `v4.5.0-3.4.2` |
-| 4.4.9 | `v4.4.9-3.4.2` |
+| 4.4.10 | `v4.4.10-3.4.2` |
 | 4.3.7 | `v4.3.7-3.3.0` |
-| 4.2.9 | `v4.2.9-3.2.1` |
-| 4.1.11 | `v4.1.11-3.0.2` |
 
 ## Reporting Compatibility Issues
 
