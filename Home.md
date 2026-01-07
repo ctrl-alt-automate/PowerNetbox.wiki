@@ -6,7 +6,7 @@
 
 Welcome to the **PowerNetbox** documentation wiki.
 
-PowerNetbox is a comprehensive PowerShell module for the [Netbox](https://github.com/netbox-community/netbox) REST API with **100% coverage** of all endpoints. Fully compatible with **Netbox 4.4.10**.
+PowerNetbox is a comprehensive PowerShell module for the [Netbox](https://github.com/netbox-community/netbox) REST API with **100% coverage** of all endpoints. Fully compatible with **Netbox 4.5.0**.
 
 ## Quick Links
 
@@ -20,14 +20,14 @@ PowerNetbox is a comprehensive PowerShell module for the [Netbox](https://github
 
 | Feature | Description |
 |---------|-------------|
-| **498 Functions** | Complete CRUD operations for all Netbox resources |
+| **506 Functions** | Complete CRUD operations for all Netbox resources |
 | **100% API Coverage** | All Netbox 4.x modules supported |
 | **Cross-Platform** | Windows, Linux, and macOS |
 | **Pipeline Support** | Full PowerShell pipeline integration |
 | **Bulk Operations** | High-performance batch operations with automatic 500 error recovery |
 | **Tab Completion** | Argument completers for common parameters |
 | **Verbose Logging** | Write-Verbose in all functions for debugging |
-| **Well Tested** | 946 unit tests, 94 integration tests |
+| **Well Tested** | 952 unit tests, 94 integration tests |
 
 ## Supported Modules
 
@@ -42,7 +42,7 @@ PowerNetbox is a comprehensive PowerShell module for the [Netbox](https://github
 | Wireless | 12 | Wireless LANs and links |
 | Extras | 45 | Tags, custom fields, webhooks |
 | Core | 8 | Data sources, jobs |
-| Users | 16 | Users, groups, permissions |
+| Users | 24 | Users, groups, permissions, owners |
 | Branching* | 16 | Branch management (plugin) |
 
 \* Requires [netbox-branching](https://github.com/netboxlabs/netbox-branching) plugin

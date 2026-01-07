@@ -6,10 +6,11 @@ PowerNetbox is tested against multiple Netbox versions to ensure broad compatibi
 
 | Netbox Version | Status | Notes |
 |----------------|--------|-------|
-| 4.4.x | ✅ Full Support | Primary development target |
-| 4.3.x | ✅ Full Support | All 79 integration tests pass |
+| 4.5.x | ✅ Full Support | Primary development target |
+| 4.4.x | ✅ Full Support | All 94 integration tests pass |
+| 4.3.x | ✅ Full Support | All 94 integration tests pass |
 | 4.2.x | ✅ Supported | Works correctly with live instances |
-| 4.1.x | ✅ Full Support | All 79 integration tests pass |
+| 4.1.x | ✅ Full Support | All 94 integration tests pass |
 | 4.0.x | ⚠️ Untested | Should work, not in CI matrix |
 | 3.x | ❌ Not Supported | Missing required API endpoints |
 | 2.x | ❌ Not Supported | Missing required API endpoints |
@@ -25,10 +26,10 @@ PowerNetbox uses automated compatibility testing via GitHub Actions. The workflo
 The compatibility workflow runs 94 integration tests against each version:
 
 ```
-Netbox 4.4.10: 94/94 tests passed ✅ (Primary target)
-Netbox 4.4.9: 94/94 tests passed ✅
-Netbox 4.3.7: 94/94 tests passed ✅
-Netbox 4.2.9: Skipped ⚠️ (Docker image issue)
+Netbox 4.5.0:  94/94 tests passed ✅ (Primary target)
+Netbox 4.4.9:  94/94 tests passed ✅
+Netbox 4.3.7:  94/94 tests passed ✅
+Netbox 4.2.9:  Skipped ⚠️ (Docker image issue)
 Netbox 4.1.11: 94/94 tests passed ✅
 ```
 
@@ -37,6 +38,16 @@ Netbox 4.1.11: 94/94 tests passed ✅
 ## API Endpoint Changes
 
 PowerNetbox handles API changes between Netbox versions automatically:
+
+### Netbox 4.5 Changes
+
+| Change | Description | PowerNetbox Handling |
+|--------|-------------|---------------------|
+| Token v2 | New `nbt_<KEY>.<TOKEN>` format with Bearer auth | Auto-detected, uses correct auth header |
+| is_staff removed | User model no longer has `is_staff` field | `Is_Staff` parameter ignored on 4.5+ |
+| Cable Profiles | New `profile` field on cables | `Cable_Profile` parameter on cable functions |
+| Object Ownership | New `/api/users/owners/` endpoint | `Get/New/Set/Remove-NBOwner` functions |
+| Port Mappings | Bidirectional `front_ports`/`rear_ports` | Full support in port functions |
 
 ### Content Types / Object Types
 
@@ -87,7 +98,7 @@ docker compose -f docker-compose.ci.yml down -v
 
 | Netbox Version | Docker Tag |
 |----------------|------------|
-| 4.4.10 | `v4.4.10-x.x.x` (when available) |
+| 4.5.0 | `v4.5.0-3.4.2` |
 | 4.4.9 | `v4.4.9-3.4.2` |
 | 4.3.7 | `v4.3.7-3.3.0` |
 | 4.2.9 | `v4.2.9-3.2.1` |
