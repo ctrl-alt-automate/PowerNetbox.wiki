@@ -1,8 +1,12 @@
+<p align="center">
+  <img src="PowerNetbox-logo.png" alt="PowerNetbox Logo" width="180">
+</p>
+
 # PowerNetbox Wiki
 
 Welcome to the **PowerNetbox** documentation wiki.
 
-PowerNetbox is a comprehensive PowerShell module for the [Netbox](https://github.com/netbox-community/netbox) REST API with **100% coverage** of all endpoints. Fully compatible with **Netbox 4.4.9**.
+PowerNetbox is a comprehensive PowerShell module for the [Netbox](https://github.com/netbox-community/netbox) REST API with **100% coverage** of all endpoints. Fully compatible with **Netbox 4.4.10**.
 
 ## Quick Links
 

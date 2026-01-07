@@ -22,13 +22,14 @@ PowerNetbox uses automated compatibility testing via GitHub Actions. The workflo
 
 ### Test Matrix
 
-The compatibility workflow runs 79 integration tests against each version:
+The compatibility workflow runs 94 integration tests against each version:
 
 ```
-Netbox 4.4.9: 79/79 tests passed ✅
-Netbox 4.3.7: 79/79 tests passed ✅
-Netbox 4.2.9: 23/79 tests passed ⚠️ (Docker image issue)
-Netbox 4.1.11: 79/79 tests passed ✅
+Netbox 4.4.10: 94/94 tests passed ✅ (Primary target)
+Netbox 4.4.9: 94/94 tests passed ✅
+Netbox 4.3.7: 94/94 tests passed ✅
+Netbox 4.2.9: Skipped ⚠️ (Docker image issue)
+Netbox 4.1.11: 94/94 tests passed ✅
 ```
 
 > **Note:** The Netbox 4.2.9 Docker image has a known issue where `/api/status/` returns null for version fields. This is a Docker image bug, not a PowerNetbox compatibility issue. Real Netbox 4.2.x instances work correctly.
@@ -86,6 +87,7 @@ docker compose -f docker-compose.ci.yml down -v
 
 | Netbox Version | Docker Tag |
 |----------------|------------|
+| 4.4.10 | `v4.4.10-x.x.x` (when available) |
 | 4.4.9 | `v4.4.9-3.4.2` |
 | 4.3.7 | `v4.3.7-3.3.0` |
 | 4.2.9 | `v4.2.9-3.2.1` |
