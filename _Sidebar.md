@@ -3,9 +3,7 @@
 **[[Home]]**
 
 ### Getting Started
-- [[Getting Started|Installation]]
-- [[Getting Started#connecting-to-netbox|Connecting]]
-- [[Getting Started#basic-commands|Basic Commands]]
+- [[Getting Started]]
 
 ### Guides
 - [[Common Workflows]]
@@ -13,6 +11,7 @@
 - [[Branching]]
 - [[DCIM Examples]]
 - [[IPAM Examples]]
+- [[GraphQL Examples]]
 
 ### Reference
 - [[Compatibility]]
@@ -21,7 +20,6 @@
 
 ### Contributing
 - [[Development Practices]]
-- [CONTRIBUTING.md](https://github.com/ctrl-alt-automate/PowerNetbox/blob/dev/CONTRIBUTING.md)
 
 ### Links
 - [PSGallery](https://www.powershellgallery.com/packages/PowerNetbox)
