@@ -8,6 +8,7 @@
 ### Guides
 - [[Common Workflows]]
 - [[Bulk Operations]]
+- [[Performance Optimization]]
 - [[Branching]]
 - [[DCIM Examples]]
 - [[IPAM Examples]]

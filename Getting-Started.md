@@ -98,8 +98,27 @@ Get-Help Get-NBDCIMDevice -Full
 Get-Help New-NBIPAMAddress -Examples
 ```
 
+## Performance Tips
+
+PowerNetbox implements performance optimizations by default:
+
+```powershell
+# Brief mode for minimal response (~90% smaller)
+Get-NBDCIMDevice -Brief
+
+# Select specific fields only
+Get-NBDCIMDevice -Fields 'id','name','status','site.name'
+
+# config_context is excluded by default for speed
+# Include it when needed:
+Get-NBDCIMDevice -IncludeConfigContext
+```
+
+See [[Performance Optimization]] for detailed guidance.
+
 ## Next Steps
 
+- [[Performance Optimization]] - Optimize your API queries
 - [[Common Workflows]] - Real-world examples
 - [[DCIM Examples]] - Device and site management
 - [[IPAM Examples]] - IP address management
