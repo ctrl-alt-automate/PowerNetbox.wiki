@@ -20,14 +20,14 @@ PowerNetbox is a comprehensive PowerShell module for the [Netbox](https://github
 
 | Feature | Description |
 |---------|-------------|
-| **506 Functions** | Complete CRUD operations for all Netbox resources |
+| **524 Functions** | Complete CRUD operations for all Netbox resources |
 | **100% API Coverage** | All Netbox 4.x modules supported |
 | **Cross-Platform** | Windows, Linux, and macOS |
 | **Pipeline Support** | Full PowerShell pipeline integration |
 | **Bulk Operations** | High-performance batch operations with automatic 500 error recovery |
 | **Tab Completion** | Argument completers for common parameters |
 | **Verbose Logging** | Write-Verbose in all functions for debugging |
-| **Well Tested** | 952 unit tests, 94 integration tests |
+| **Well Tested** | 1436 unit tests, 98 integration tests |
 
 ## Supported Modules
 
